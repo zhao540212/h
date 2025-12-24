@@ -1,0 +1,692 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>春节烟花祝福</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #000;
+            color: white;
+            font-family: 'Microsoft YaHei', sans-serif;
+            overflow: hidden;
+            position: relative;
+            width: 100vw;
+            height: 100vh;
+        }
+
+        /* 页面容器 */
+        .screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: none;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 20;
+        }
+
+        .screen.active {
+            display: flex;
+        }
+
+        /* 第一屏：开屏页 */
+        .screen-1 {
+            background: linear-gradient(135deg, #d50000, #ff6d00, #ffd600);
+        }
+
+        .title {
+            font-size: 4.5rem;
+            color: white;
+            text-shadow: 0 0 40px #ffd600;
+            margin-bottom: 30px;
+            animation: pulse 2s infinite;
+            text-align: center;
+        }
+
+        .btn {
+            padding: 25px 80px;
+            font-size: 2.5rem;
+            background: white;
+            color: #d50000;
+            border: none;
+            border-radius: 60px;
+            cursor: pointer;
+            font-weight: bold;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+        }
+
+        /* 第二屏：纯烟花展示页（没有任何文字） */
+        .screen-2 {
+            background: #000;
+        }
+
+        /* 第三屏：输入页 */
+        .screen-3 {
+            background: linear-gradient(135deg, rgba(13, 71, 161, 0.8), rgba(49, 27, 146, 0.8));
+        }
+
+        .input-box {
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 50px;
+            width: 90%;
+            max-width: 500px;
+            text-align: center;
+            border: 3px solid rgba(255, 215, 0, 0.4);
+            box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+            z-index: 25;
+        }
+
+        .input-title {
+            font-size: 2.5rem;
+            color: #ffd600;
+            margin-bottom: 40px;
+        }
+
+        .name-input {
+            width: 100%;
+            padding: 20px;
+            font-size: 1.8rem;
+            border: 3px solid #ffd600;
+            border-radius: 15px;
+            background: rgba(255, 255, 255, 0.95);
+            color: #333;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .submit-btn {
+            width: 100%;
+            padding: 25px;
+            font-size: 1.8rem;
+            background: linear-gradient(45deg, #ff6d00, #ffd600);
+            color: #000;
+            border: none;
+            border-radius: 15px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        /* 烟花画布 */
+        #fireworksCanvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        /* 灯笼装饰 */
+        .lantern {
+            position: absolute;
+            width: 80px;
+            height: 100px;
+            background: linear-gradient(45deg, #d50000, #ff3d00);
+            border-radius: 40px 40px 20px 20px;
+            animation: swing 4s infinite ease-in-out;
+            box-shadow: 0 0 30px #ff6d00;
+            z-index: 10;
+        }
+
+        .lantern::before {
+            content: '';
+            position: absolute;
+            top: -15px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 40px;
+            height: 20px;
+            background: #ff6d00;
+            border-radius: 50%;
+        }
+
+        .lantern::after {
+            content: '';
+            position: absolute;
+            bottom: -25px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 8px;
+            height: 30px;
+            background: #ffd600;
+            border-radius: 4px;
+        }
+
+        /* 动画 */
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        @keyframes swing {
+            0%, 100% { transform: rotate(-8deg) translateY(0); }
+            50% { transform: rotate(8deg) translateY(-10px); }
+        }
+
+        @media (max-width: 768px) {
+            .title { font-size: 3rem; }
+            .btn { font-size: 1.8rem; padding: 20px 50px; }
+            .input-title { font-size: 2rem; }
+            .lantern { width: 60px; height: 80px; }
+        }
+    </style>
+</head>
+<body>
+    <!-- 第一屏：开屏页 -->
+    <div class="screen screen-1 active" id="screen1">
+        <div class="title">🎉 2026春节快乐 🎉</div>
+        <button class="btn" onclick="startExperience()">🎆 开启烟花祝福 🎆</button>
+    </div>
+
+    <!-- 第二屏：纯烟花展示页（没有文字！） -->
+    <div class="screen screen-2" id="screen2"></div>
+
+    <!-- 第三屏：输入页 -->
+    <div class="screen screen-3" id="screen3">
+        <div class="input-box">
+            <div class="input-title">✨ 请输入您的姓名 ✨</div>
+            <input type="text" id="userName" class="name-input" placeholder="请输入您的姓名">
+            <button class="submit-btn" onclick="showBlessing()">🎁 接收新春祝福 🎁</button>
+        </div>
+    </div>
+
+    <!-- 烟花画布 -->
+    <canvas id="fireworksCanvas"></canvas>
+
+    <!-- 灯笼装饰 -->
+    <div id="lanternsContainer"></div>
+
+    <!-- 音频 - 使用Base64内置音频，无需外部文件 -->
+    <audio id="fireworkSound" preload="auto" style="display:none;">
+        <source src="data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEAQB8AAEAfAAABAAgAZGF0YQ" type="audio/wav">
+    </audio>
+
+    <script>
+        // ==================== 烟花系统 ====================
+        const canvas = document.getElementById('fireworksCanvas');
+        const ctx = canvas.getContext('2d');
+        let fireworks = [];
+        let particles = [];
+        let animationId = null;
+
+        // 初始化画布
+        function initCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            console.log('画布初始化:', canvas.width, 'x', canvas.height);
+        }
+
+        // 创建灯笼
+        function createLanterns() {
+            const container = document.getElementById('lanternsContainer');
+            const positions = [
+                { top: '10%', left: '5%', delay: 0 },
+                { top: '10%', left: '85%', delay: 0.8 },
+                { top: '30%', left: '2%', delay: 0.4 },
+                { top: '30%', left: '88%', delay: 1.2 },
+                { top: '60%', left: '8%', delay: 0.6 },
+                { top: '60%', left: '82%', delay: 1.0 }
+            ];
+            
+            positions.forEach(pos => {
+                const lantern = document.createElement('div');
+                lantern.className = 'lantern';
+                lantern.style.top = pos.top;
+                lantern.style.left = pos.left;
+                lantern.style.animationDelay = pos.delay + 's';
+                container.appendChild(lantern);
+            });
+        }
+
+        // 开始体验
+        function startExperience() {
+            console.log('开始烟花体验');
+            
+            // 切换到纯烟花页（没有文字）
+            document.getElementById('screen1').classList.remove('active');
+            document.getElementById('screen2').classList.add('active');
+            
+            // 创建灯笼
+            createLanterns();
+            
+            // 初始化画布
+            initCanvas();
+            
+            // 开始密集烟花表演
+            startFireworksShow();
+            
+            // 播放音效
+            playFireworkSound();
+            
+            // 6秒后进入输入页
+            setTimeout(() => {
+                document.getElementById('screen2').classList.remove('active');
+                document.getElementById('screen3').classList.add('active');
+                continueFireworks();
+            }, 6000);
+        }
+
+        // 开始密集烟花表演
+        function startFireworksShow() {
+            console.log('开始密集烟花表演');
+            
+            // 清空现有的
+            fireworks = [];
+            particles = [];
+            
+            if (animationId) cancelAnimationFrame(animationId);
+            
+            // 第一波：快速发射30个烟花（3秒内）
+            for(let i = 0; i < 30; i++) {
+                setTimeout(() => {
+                    createFirework();
+                    // 每个烟花发射时都有概率播放音效
+                    if (Math.random() > 0.7) playFireworkSound();
+                }, i * 100);
+            }
+            
+            // 第二波：间隔后继续发射20个（第3-6秒）
+            setTimeout(() => {
+                for(let i = 0; i < 20; i++) {
+                    setTimeout(() => {
+                        createFirework();
+                        if (Math.random() > 0.6) playFireworkSound();
+                    }, i * 150);
+                }
+            }, 3000);
+            
+            // 开始动画循环
+            animate();
+        }
+
+        // 持续烟花效果
+        function continueFireworks() {
+            setInterval(() => {
+                if (fireworks.length < 8) {
+                    createFirework();
+                }
+            }, 1500);
+        }
+
+        // 创建单个烟花 - 增强版
+        function createFirework(x = Math.random() * canvas.width, y = canvas.height) {
+            // 随机选择烟花类型
+            const type = Math.random();
+            
+            if (type < 0.7) {
+                // 标准烟花（70%）
+                createStandardFirework(x, y);
+            } else if (type < 0.9) {
+                // 大型烟花（20%）
+                createLargeFirework(x, y);
+            } else {
+                // 彩色组合烟花（10%）
+                createMultiColorFirework(x, y);
+            }
+        }
+
+        // 标准烟花
+        function createStandardFirework(x, y) {
+            const firework = {
+                x: x,
+                y: y,
+                vx: (Math.random() - 0.5) * 4,
+                vy: -(Math.random() * 15 + 12), // 更高的发射速度
+                gravity: 0.18,
+                color: `hsl(${Math.random() * 60 + 10}, 100%, 65%)`, // 更亮的颜色
+                size: Math.random() * 5 + 3, // 更大的烟花
+                trail: [],
+                exploded: false,
+                particleCount: 80
+            };
+            fireworks.push(firework);
+        }
+
+        // 大型烟花
+        function createLargeFirework(x, y) {
+            const firework = {
+                x: x,
+                y: y,
+                vx: (Math.random() - 0.5) * 3,
+                vy: -(Math.random() * 18 + 15), // 更高的发射
+                gravity: 0.15,
+                color: `hsl(${Math.random() * 360}, 100%, 70%)`, // 全彩色
+                size: Math.random() * 6 + 4,
+                trail: [],
+                exploded: false,
+                particleCount: 150 // 更多粒子
+            };
+            fireworks.push(firework);
+        }
+
+        // 彩色组合烟花
+        function createMultiColorFirework(x, y) {
+            const colors = [
+                `hsl(${Math.random() * 60 + 10}, 100%, 65%)`, // 红色系
+                `hsl(${Math.random() * 60 + 60}, 100%, 65%)`, // 黄色系
+                `hsl(${Math.random() * 60 + 120}, 100%, 65%)`, // 绿色系
+                `hsl(${Math.random() * 60 + 240}, 100%, 65%)`  // 蓝色系
+            ];
+            
+            const firework = {
+                x: x,
+                y: y,
+                vx: (Math.random() - 0.5) * 2,
+                vy: -(Math.random() * 20 + 18),
+                gravity: 0.12,
+                color: colors[Math.floor(Math.random() * colors.length)],
+                colors: colors, // 存储多个颜色
+                size: Math.random() * 7 + 5,
+                trail: [],
+                exploded: false,
+                particleCount: 200,
+                isMultiColor: true
+            };
+            fireworks.push(firework);
+        }
+
+        // 烟花爆炸效果
+        function explodeFirework(firework) {
+            const particleCount = firework.particleCount || 80;
+            
+            for(let i = 0; i < particleCount; i++) {
+                const angle = Math.random() * Math.PI * 2;
+                const speed = Math.random() * 6 + 3;
+                
+                // 如果是彩色烟花，使用随机颜色
+                let color = firework.color;
+                if (firework.isMultiColor && firework.colors) {
+                    color = firework.colors[Math.floor(Math.random() * firework.colors.length)];
+                }
+                
+                particles.push({
+                    x: firework.x,
+                    y: firework.y,
+                    vx: Math.cos(angle) * speed,
+                    vy: Math.sin(angle) * speed,
+                    gravity: 0.04,
+                    color: color,
+                    size: Math.random() * 3 + 1.5,
+                    life: 100
+                });
+            }
+            
+            // 播放爆炸音效
+            playFireworkSound();
+        }
+
+        // 动画循环
+        function animate() {
+            // 使用更浅的清除颜色，让烟花更亮
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.05)';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            
+            // 更新并绘制所有烟花
+            for(let i = fireworks.length - 1; i >= 0; i--) {
+                const f = fireworks[i];
+                
+                // 记录轨迹
+                f.trail.push({x: f.x, y: f.y});
+                if(f.trail.length > 8) f.trail.shift();
+                
+                // 更新位置
+                f.x += f.vx;
+                f.y += f.vy;
+                f.vy += f.gravity;
+                
+                // 绘制轨迹（更长的轨迹）
+                for(let j = 0; j < f.trail.length; j++) {
+                    const point = f.trail[j];
+                    const alpha = j / f.trail.length;
+                    const trailSize = f.size * alpha * 1.2;
+                    
+                    ctx.beginPath();
+                    ctx.arc(point.x, point.y, trailSize, 0, Math.PI * 2);
+                    ctx.fillStyle = `${f.color}${Math.floor(alpha * 120)}`;
+                    ctx.fill();
+                }
+                
+                // 绘制烟花主体
+                ctx.beginPath();
+                ctx.arc(f.x, f.y, f.size, 0, Math.PI * 2);
+                ctx.fillStyle = f.color;
+                ctx.fill();
+                
+                // 添加光晕效果
+                ctx.beginPath();
+                ctx.arc(f.x, f.y, f.size * 3, 0, Math.PI * 2);
+                ctx.fillStyle = `${f.color}30`;
+                ctx.fill();
+                
+                // 检查是否需要爆炸
+                if(f.vy >= 0 && !f.exploded) {
+                    explodeFirework(f);
+                    fireworks.splice(i, 1);
+                }
+            }
+            
+            // 更新并绘制爆炸粒子
+            for(let i = particles.length - 1; i >= 0; i--) {
+                const p = particles[i];
+                
+                p.x += p.vx;
+                p.y += p.vy;
+                p.vy += p.gravity;
+                p.life -= 1.5;
+                
+                // 绘制粒子
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+                ctx.fillStyle = `${p.color}${Math.floor(p.life / 100 * 100)}`;
+                ctx.fill();
+                
+                // 添加粒子光晕
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.size * 2, 0, Math.PI * 2);
+                ctx.fillStyle = `${p.color}20`;
+                ctx.fill();
+                
+                if(p.life <= 0) {
+                    particles.splice(i, 1);
+                }
+            }
+            
+            // 在画布边缘随机添加新的烟花
+            if (Math.random() < 0.03 && fireworks.length < 15) {
+                const side = Math.floor(Math.random() * 4);
+                let x, y;
+                
+                switch(side) {
+                    case 0: // 上边
+                        x = Math.random() * canvas.width;
+                        y = 0;
+                        break;
+                    case 1: // 右边
+                        x = canvas.width;
+                        y = Math.random() * canvas.height;
+                        break;
+                    case 2: // 下边
+                        x = Math.random() * canvas.width;
+                        y = canvas.height;
+                        break;
+                    case 3: // 左边
+                        x = 0;
+                        y = Math.random() * canvas.height;
+                        break;
+                }
+                
+                createFirework(x, y);
+            }
+            
+            // 继续动画循环
+            animationId = requestAnimationFrame(animate);
+        }
+
+        // ==================== 音效系统 ====================
+        function playFireworkSound() {
+            try {
+                const audio = document.getElementById('fireworkSound').cloneNode();
+                audio.volume = 0.25;
+                
+                // 随机调整音高，让音效更多样
+                const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                const oscillator = audioContext.createOscillator();
+                const gainNode = audioContext.createGain();
+                
+                oscillator.connect(gainNode);
+                gainNode.connect(audioContext.destination);
+                
+                const frequency = 600 + Math.random() * 400;
+                oscillator.frequency.setValueAtTime(frequency, audioContext.currentTime);
+                oscillator.frequency.exponentialRampToValueAtTime(150, audioContext.currentTime + 0.6);
+                
+                gainNode.gain.setValueAtTime(0.15, audioContext.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.6);
+                
+                oscillator.start(audioContext.currentTime);
+                oscillator.stop(audioContext.currentTime + 0.6);
+                
+                // 同时播放HTML5音频作为补充
+                audio.play().catch(() => {});
+            } catch (e) {
+                console.log('音效播放失败，但不影响烟花显示');
+            }
+        }
+
+        // ==================== 祝福系统 ====================
+        const blessings = {
+            '陈少留': {
+                title: '🎉 给爷爷的新春祝福 🎉',
+                messages: [
+                    '🧧 福如东海长流水，寿比南山不老松！',
+                    '🍵 愿您健康长寿，笑口常开！',
+                    '🎎 新春快乐！'
+                ]
+            },
+            '王占銮': {
+                title: '🎊 给奶奶的新春祝福 🎊',
+                messages: [
+                    '🌸 身体健康硬朗，万事顺心如意！',
+                    '💝 愿您天天开心，幸福安康！',
+                    '🏮 新年快乐，福星高照！'
+                ]
+            },
+            '赵国建': {
+                title: '🏆 给爸爸的新春祝福 🏆',
+                messages: [
+                    '💼 事业龙腾虎跃，财源广进！',
+                    '🚀 愿您工作顺利，步步高升！',
+                    '🌟 新春吉祥，万事如意！'
+                ]
+            },
+            '陈琼': {
+                title: '💖 给麻麻的新春祝福 💖',
+                messages: [
+                    '🌺 永远年轻美丽，笑口常开！',
+                    '🎀 愿您幸福安康，心想事成！',
+                    '✨ 新年快乐，青春永驻！'
+                ]
+            },
+            '陈钊': {
+                title: '🎯 给舅舅的新春祝福 🎯',
+                messages: [
+                    '💰 事业蒸蒸日上，财源滚滚！',
+                    '🏮 愿您工作顺利，生活美满！',
+                    '🎊 新春大吉，前程似锦！'
+                ]
+            }
+        };
+
+        // 显示祝福
+        function showBlessing() {
+            const userName = document.getElementById('userName').value.trim();
+            
+            if(!userName) {
+                alert('请输入您的姓名！');
+                return;
+            }
+            
+            // 播放烟花音效
+            playFireworkSound();
+            
+            // 获取祝福
+            const blessing = blessings[userName] || {
+                title: `🎊 给${userName}的新春祝福 🎊`,
+                messages: [
+                    '🎆 祝您2026春节快乐！',
+                    '🌟 万事如意，心想事成！',
+                    '💫 身体健康，阖家幸福！'
+                ]
+            };
+            
+            // 显示祝福
+            let html = `<div class="input-title">${blessing.title}</div>`;
+            blessing.messages.forEach(msg => {
+                html += `<div style="font-size: 1.8rem; margin: 20px 0; color: #ffd600; background: rgba(255,255,255,0.1); padding: 15px; border-radius: 10px;">${msg}</div>`;
+            });
+            html += `<button class="submit-btn" onclick="restartExperience()" style="margin-top: 30px;">🔄 重新开始</button>`;
+            
+            document.getElementById('input-box').innerHTML = html;
+            
+            // 发射庆祝烟花
+            for(let i = 0; i < 12; i++) {
+                setTimeout(() => {
+                    createLargeFirework(
+                        Math.random() * canvas.width,
+                        canvas.height
+                    );
+                }, i * 200);
+            }
+        }
+
+        // 重新开始
+        function restartExperience() {
+            document.getElementById('screen3').classList.remove('active');
+            document.getElementById('screen1').classList.add('active');
+            document.getElementById('userName').value = '';
+            
+            // 清除烟花
+            fireworks = [];
+            particles = [];
+            
+            // 清除灯笼
+            document.getElementById('lanternsContainer').innerHTML = '';
+        }
+
+        // ==================== 初始化 ====================
+        window.addEventListener('load', () => {
+            console.log('页面加载完成');
+            
+            // 初始化画布
+            initCanvas();
+            
+            // 窗口大小改变时重置
+            window.addEventListener('resize', initCanvas);
+            
+            // 用户交互后激活音频
+            document.addEventListener('click', function initAudio() {
+                try {
+                    const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                    if (audioContext.state === 'suspended') {
+                        audioContext.resume();
+                    }
+                } catch (e) {}
+                document.removeEventListener('click', initAudio);
+            }, { once: true });
+        });
+    </script>
+</body>
+</html>
